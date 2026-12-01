@@ -1,6 +1,6 @@
 services:
   qwen-frontier:
-    image: ghcr.io/phikapjames/qwen38-llama@sha256:d0975bfe47c47a157e2590ed40ec211b815b85bc2e3068f08d5fa477ea6371a4
+    image: ghcr.io/phikapjames/qwen38-llama@sha256:d7da356f0a558d0df80a886365012a66973cc848ff4d25b659ddda7729b086b7
     pull_policy: always
     container_name: qwen-frontier
     restart: unless-stopped
