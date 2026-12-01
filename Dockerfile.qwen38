@@ -6,7 +6,7 @@ FROM ubuntu:${UBUNTU_VERSION} AS builder
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG LLAMA_REPO=https://github.com/ggml-org/llama.cpp.git
-ARG LLAMA_REF=72cda4a2228c254f95a556fa238488a1324b04d8
+ARG LLAMA_REF=171527522610996f5f0acf12334e185156ca8f44
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
