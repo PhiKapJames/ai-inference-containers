@@ -41,25 +41,10 @@ RUN cmake -S . -B build -G Ninja \
       --target llama-server \
       --parallel "$(nproc)"
 
-FROM ubuntu:${UBUNTU_VERSION} AS runtime
+# Keep the production Vulkan/Mesa stack while upgrading the inference engine.
+FROM ghcr.io/phikapjames/qwen38-llama@sha256:d0975bfe47c47a157e2590ed40ec211b815b85bc2e3068f08d5fa477ea6371a4 AS runtime
 
-ARG DEBIAN_FRONTEND=noninteractive
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates \
-    curl \
-    gnupg \
-    libgomp1 \
-    libvulkan1 \
-    vulkan-tools \
- && curl --fail --location --retry 3 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xEB8B81E14DA65431D7504EA8F63F0F2B90935439' -o /tmp/kisak.asc \
- && test "$(gpg --show-keys --with-colons /tmp/kisak.asc | awk -F: '$1 == "fpr" {print $10; exit}')" = EB8B81E14DA65431D7504EA8F63F0F2B90935439 \
- && gpg --dearmor -o /usr/share/keyrings/kisak-mesa.gpg /tmp/kisak.asc \
- && echo 'deb [signed-by=/usr/share/keyrings/kisak-mesa.gpg] https://ppa.launchpadcontent.net/kisak/kisak-mesa/ubuntu resolute main' > /etc/apt/sources.list.d/kisak-mesa.list \
- && apt-get update -o Acquire::Retries=3 \
- && apt-get install -y --no-install-recommends 'mesa-vulkan-drivers=26.3.1~kisak2~r' \
- && dpkg-query -W mesa-vulkan-drivers libvulkan1 \
- && rm -rf /var/lib/apt/lists/* /tmp/kisak.asc
+RUN rm -f /usr/local/lib/libllama.so* /usr/local/lib/libggml*.so* /usr/local/lib/libmtmd.so*
 
 COPY --from=builder /build/llama.cpp/build/bin/llama-server /usr/local/bin/
 COPY --from=builder /build/llama.cpp/build/bin/*.so* /usr/local/lib/
